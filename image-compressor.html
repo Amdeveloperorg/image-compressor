@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Free Online Image Compressor &amp; Resizer | Am Developer</title>
+<meta name="description" content="Compress and resize JPG, PNG and WebP images online for free. Adjust image quality and dimensions, preview results and download compressed images.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Am Developer">
+<meta name="theme-color" content="#1859d1">
+
+<link rel="canonical" href="https://amdeveloper.site/projects/image-compressor.html">
+<link rel="icon" type="image/png" href="https://amdeveloper.site/images/logo.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Am Developer">
+<meta property="og:title" content="Free Online Image Compressor &amp; Resizer">
+<meta property="og:description" content="Reduce image file sizes and resize JPG, PNG and WebP images directly in your browser.">
+<meta property="og:url" content="https://amdeveloper.site/projects/image-compressor.html">
+<meta property="og:image" content="https://amdeveloper.site/images/logo.png">
+<meta property="og:image:alt" content="Am Developer logo">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free Online Image Compressor">
+<meta name="twitter:description" content="Compress and resize images without uploading them to a server.">
+<meta name="twitter:image" content="https://amdeveloper.site/images/logo.png">
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Image Compressor & Resizer",
+    "url": "https://amdeveloper.site/projects/image-compressor.html",
+    "description": "Free browser-based image compression and resizing tool.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript and Canvas",
+    "isAccessibleForFree": true,
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "Am Developer",
+        "url": "https://amdeveloper.site/",
+        "logo": "https://amdeveloper.site/images/logo.png"
+    }
+}
+</script>
+
+<style>
+:root {
+    --blue: #1859d1;
+    --dark: #17263e;
+    --muted: #52647b;
+    --border: #dbe3ef;
+    --background: #f5f7fb;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--dark);
+    background: var(--background);
+    line-height: 1.6;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+.nav, footer {
+    max-width: 1100px;
+    margin: auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--dark);
+    font-size: 18px;
+    font-weight: 800;
+}
+.brand img { object-fit: contain; }
+.brand small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+main {
+    max-width: 1040px;
+    margin: auto;
+    padding: 38px 24px 50px;
+}
+.category {
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+h1 {
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -1px;
+    margin: 10px 0 14px;
+}
+p { margin: 0 0 12px; }
+.subtitle { color: var(--muted); }
+.panel, .info {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    margin: 24px 0;
+}
+.upload {
+    background: #f0f5ff;
+    border: 2px dashed #a7bfe9;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 24px;
+}
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+input, select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #b7c6da;
+    border-radius: 9px;
+    padding: 12px;
+    color: var(--dark);
+    background: white;
+    font: inherit;
+}
+input[type="range"] {
+    padding: 0;
+    accent-color: var(--blue);
+}
+.settings, .previews {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 18px 0;
+}
+.settings > div, .previews > div { min-width: 0; }
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 18px 0;
+}
+button, .button {
+    background: var(--blue);
+    color: white;
+    border: 1px solid var(--blue);
+    border-radius: 9px;
+    padding: 11px 17px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    text-align: center;
+    display: inline-block;
+}
+button:hover, .button:hover {
+    background: #1249ae;
+    text-decoration: none;
+}
+button.secondary {
+    background: white;
+    color: var(--blue);
+    border-color: #a7bfe9;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+}
+.metric {
+    background: #f0f5ff;
+    border: 1px solid #e0e9fa;
+    border-radius: 12px;
+    padding: 15px;
+    overflow-wrap: anywhere;
+}
+.metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+}
+.metric strong {
+    display: block;
+    font-size: 21px;
+    color: var(--blue);
+    margin-top: 5px;
+}
+.preview-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+}
+.preview-box h3 {
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+.preview-box img {
+    display: block;
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+    background: #e9edf4;
+    border-radius: 8px;
+}
+.preview-box p { margin: 10px 0 0; }
+.hint, .privacy, #status {
+    font-size: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+.error { color: #b42318 !important; }
+.success { color: #167348 !important; }
+#status:empty, [hidden] { display: none !important; }
+.info h2 { font-size: 22px; margin: 0 0 12px; }
+.info h3 { font-size: 16px; margin: 18px 0 6px; }
+.info p { color: var(--muted); }
+footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
+:focus-visible {
+    outline: 3px solid #80a7f7;
+    outline-offset: 3px;
+}
+@media (max-width: 700px) {
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings, .previews { grid-template-columns: 1fr; }
+    main { padding: 28px 16px 40px; }
+    .nav, footer { padding: 14px 16px; }
+    .panel, .info { padding: 18px; }
+    .upload { padding: 16px; }
+    .preview-box img { height: 200px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="nav">
+        <a class="brand" href="https://amdeveloper.site/">
+            <img src="https://amdeveloper.site/images/logo.png"
+                 width="48" height="48" alt="Am Developer logo">
+            <span>
+                Am Developer
+                <small>FREE ONLINE TOOLS</small>
+            </span>
+        </a>
+        <a href="https://amdeveloper.site/">Main Website</a>
+    </div>
+</header>
+
+<main>
+<article>
+
+    <span class="category">Productivity Tools</span>
+
+    <h1>Free Online Image Compressor</h1>
+
+    <p class="subtitle">
+        Compress, resize and convert images with customizable
+        quality settings directly in your browser.
+    </p>
+
+    <noscript>
+        <p class="error">Please enable JavaScript to use this tool.</p>
+    </noscript>
+
+    <section class="panel" aria-label="Image compressor">
+
+        <div class="upload">
+            <label for="file">Choose an image</label>
+            <input type="file" id="file"
+                   accept="image/jpeg,image/png,image/webp">
+
+            <p class="hint" style="margin:10px 0 0">
+                Supported formats: JPG, JPEG, PNG and WebP.
+                Maximum file size: 30 MiB.
+            </p>
+        </div>
+
+        <label for="quality">
+            Compression Quality: <output id="qualityValue">75%</output>
+        </label>
+
+        <input type="range" id="quality"
+               min="10" max="100" step="1" value="75">
+
+        <p class="hint">
+            Lower quality generally produces smaller images.
+        </p>
+
+        <div class="settings">
+            <div>
+                <label for="width">Maximum Width (px)</label>
+                <input type="number" id="width"
+                       min="1" max="8192" step="1" value="1600">
+            </div>
+
+            <div>
+                <label for="height">Maximum Height (px)</label>
+                <input type="number" id="height"
+                       min="1" max="8192" step="1" value="1600">
+            </div>
+        </div>
+
+        <label for="format">Output Format</label>
+
+        <select id="format">
+            <option value="image/jpeg">JPEG / JPG</option>
+            <option value="image/webp">WebP</option>
+        </select>
+
+        <p class="hint" style="margin-top:8px">
+            Aspect ratio is preserved. Images are never enlarged.
+        </p>
+
+        <div class="actions">
+            <button type="button" id="compress">Compress Image</button>
+            <button type="button" id="reset" class="secondary">
+                Reset
+            </button>
+        </div>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <div id="results" hidden>
+
+            <div class="metrics">
+                <div class="metric">
+                    <span>Original Size</span>
+                    <strong id="originalSize">—</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Output Size</span>
+                    <strong id="outputSize">—</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Size Reduction</span>
+                    <strong id="reduction">—</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Output Dimensions</span>
+                    <strong id="dimensions">—</strong>
+                </div>
+            </div>
+
+            <div class="previews">
+                <div class="preview-box">
+                    <h3>Original Image</h3>
+                    <img id="originalPreview" alt="Original image preview">
+                    <p id="originalDetails" class="hint"></p>
+                </div>
+
+                <div class="preview-box">
+                    <h3>Compressed Image</h3>
+                    <img id="compressedPreview" alt="Compressed image preview">
+                    <p id="compressedDetails" class="hint"></p>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a id="download" class="button" download>
+                    Download Compressed Image
+                </a>
+            </div>
+
+        </div>
+
+        <p class="hint">
+            JPEG uses a white background for transparent areas.
+            WebP can preserve transparency. Animated images are
+            converted to a single still frame.
+        </p>
+
+    </section>
+
+    <p class="privacy">
+        Free to use · No registration required ·
+        Images are processed locally in your browser.
+    </p>
+
+    <section class="info">
+        <h2>What is an Image Compressor?</h2>
+
+        <p>
+            An image compressor reduces image file size by adjusting
+            image quality, dimensions or output format. Smaller images
+            can help reduce storage requirements and website loading times.
+        </p>
+
+        <h3>How to compress an image</h3>
+        <ol>
+            <li>Select a JPG, PNG or WebP image.</li>
+            <li>Adjust the compression quality.</li>
+            <li>Set the maximum width and height.</li>
+            <li>Select JPEG or WebP output.</li>
+            <li>Click Compress Image and download the result.</li>
+        </ol>
+    </section>
+
+    <section class="info">
+        <h2>Frequently Asked Questions</h2>
+
+        <h3>Is this image compressor free?</h3>
+        <p>Yes. No subscription or registration is required.</p>
+
+        <h3>Will every image become smaller?</h3>
+        <p>
+            Not necessarily. Re-encoding an already optimized image
+            can increase its size. Try reducing the quality or dimensions.
+        </p>
+
+        <h3>Will my original image be modified?</h3>
+        <p>
+            No. The tool creates a separate image for downloading.
+            It does not overwrite your original file.
+        </p>
+
+        <h3>Does compression preserve image metadata?</h3>
+        <p>
+            Original metadata such as EXIF is not guaranteed to
+            survive canvas re-encoding. Keep the original if needed.
+        </p>
+
+        <h3>Are images uploaded to a server?</h3>
+        <p>
+            No. Image processing uses the browser's Canvas API.
+            The brand logo is loaded from the Am Developer website.
+        </p>
+
+        <h3>Are there image dimension limits?</h3>
+        <p>
+            Source images are limited to 40 megapixels after decoding.
+            Output images are limited to 16 megapixels and 8192 pixels
+            per side to reduce browser memory usage.
+        </p>
+    </section>
+
+</article>
+</main>
+
+<footer>
+    <span>Am Developer · Free Browser-Based Utilities</span>
+    <span>
+        <a href="https://amdeveloper.site/">Website</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/Amdeveloperorg/image-compressor"
+           target="_blank" rel="noopener noreferrer">GitHub</a>
+    </span>
+</footer>
+
+<script>
+"use strict";
+
+// Core image helpers
+function calculateDimensions(width, height, maxWidth, maxHeight) {
+    if (![width, height, maxWidth, maxHeight].every(
+        n => Number.isSafeInteger(n) && n > 0
+    )) {
+        throw new Error("Enter valid positive image dimensions.");
+    }
+
+    if (maxWidth > 8192 || maxHeight > 8192) {
+        throw new Error("Maximum dimensions must not exceed 8192 pixels.");
+    }
+
+    const scale = Math.min(
+        1,
+        maxWidth / width,
+        maxHeight / height,
+        Math.sqrt(16000000 / (width * height))
+    );
+
+    return {
+        width: Math.max(1, Math.floor(width * scale)),
+        height: Math.max(1, Math.floor(height * scale))
+    };
+}
+
+function sizeReduction(original, compressed) {
+    if (!Number.isFinite(original) || original <= 0 ||
+        !Number.isFinite(compressed) || compressed < 0) {
+        throw new Error("Invalid image size.");
+    }
+
+    return (1 - compressed / original) * 100;
+}
+
+function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+
+    if (bytes < 1048576) {
+        return (bytes / 1024).toFixed(1) + " KiB";
+    }
+
+    return (bytes / 1048576).toFixed(2) + " MiB";
+}
+
+// Browser interface
+const $ = id => document.getElementById(id);
+
+const MAX_FILE_SIZE = 30 * 1024 * 1024;
+const MAX_SOURCE_PIXELS = 40000000;
+
+let originalURL = null;
+let compressedURL = null;
+let version = 0;
+let busy = false;
+
+function setStatus(message = "", type = "") {
+    $("status").textContent = message;
+    $("status").className = type;
+}
+
+function clearResults() {
+    version++;
+
+    $("results").hidden = true;
+    $("originalPreview").removeAttribute("src");
+    $("compressedPreview").removeAttribute("src");
+    $("download").removeAttribute("href");
+
+    if (originalURL) URL.revokeObjectURL(originalURL);
+    if (compressedURL) URL.revokeObjectURL(compressedURL);
+
+    originalURL = null;
+    compressedURL = null;
+    setStatus();
+}
+
+function readDimension(id) {
+    const value = Number($(id).value);
+
+    if (!Number.isInteger(value) || value < 1 || value > 8192) {
+        throw new Error("Dimensions must be whole numbers from 1 to 8192.");
+    }
+
+    return value;
+}
+
+async function compressImage() {
+    if (busy) return;
+
+    clearResults();
+
+    const request = version;
+
+    busy = true;
+    $("compress").disabled = true;
+    setStatus("Compressing image...");
+
+    let temporaryURL = null;
+    let canvas = null;
+
+    try {
+        const file = $("file").files[0];
+
+        if (!file) throw new Error("Please choose an image first.");
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            throw new Error("Please select a JPG, PNG or WebP image.");
+        }
+
+        if (!file.size || file.size > MAX_FILE_SIZE) {
+            throw new Error("Choose a non-empty image up to 30 MiB.");
+        }
+
+        const quality = Number($("quality").value) / 100;
+        const maxWidth = readDimension("width");
+        const maxHeight = readDimension("height");
+        const format = $("format").value;
+
+        if (!["image/jpeg", "image/webp"].includes(format)) {
+            throw new Error("Invalid output format.");
+        }
+
+        if (!Number.isFinite(quality) || quality < 0.1 || quality > 1) {
+            throw new Error("Invalid compression quality.");
+        }
+
+        temporaryURL = URL.createObjectURL(file);
+
+        const image = new Image();
+        image.src = temporaryURL;
+
+        await image.decode();
+
+        if (request !== version) return;
+
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+
+        if (!width || !height ||
+            width * height > MAX_SOURCE_PIXELS) {
+            throw new Error("Choose an image no larger than 40 megapixels.");
+        }
+
+        const dimensions = calculateDimensions(
+            width, height, maxWidth, maxHeight
+        );
+
+        canvas = document.createElement("canvas");
+        canvas.width = dimensions.width;
+        canvas.height = dimensions.height;
+
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) throw new Error("Canvas is unavailable.");
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        if (format === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const blob = await new Promise(resolve => {
+            canvas.toBlob(resolve, format, quality);
+        });
+
+        if (request !== version) return;
+
+        if (!blob || blob.type !== format) {
+            throw new Error("Your browser does not support the selected output format.");
+        }
+
+        compressedURL = URL.createObjectURL(blob);
+
+        originalURL = temporaryURL;
+        temporaryURL = null;
+
+        $("originalPreview").src = originalURL;
+        $("compressedPreview").src = compressedURL;
+
+        const reduction = sizeReduction(file.size, blob.size);
+        const extension = format === "image/jpeg" ? "jpg" : "webp";
+
+        $("originalSize").textContent = formatBytes(file.size);
+        $("outputSize").textContent = formatBytes(blob.size);
+        $("reduction").textContent = reduction.toFixed(1) + "%";
+
+        $("dimensions").textContent =
+            dimensions.width + " × " + dimensions.height;
+
+        $("originalDetails").textContent =
+            width + " × " + height + " px · " + formatBytes(file.size);
+
+        $("compressedDetails").textContent =
+            dimensions.width + " × " + dimensions.height +
+            " px · " + formatBytes(blob.size);
+
+        $("download").href = compressedURL;
+
+        $("download").download =
+            (file.name.replace(/\.[^.]+$/, "") || "image") +
+            "-compressed." + extension;
+
+        $("results").hidden = false;
+
+        if (reduction < 0) {
+            setStatus(
+                "Output is larger than the original. Try lower quality or dimensions."
+            );
+        } else {
+            setStatus("Image ready for download.", "success");
+        }
+
+    } catch (error) {
+        if (request === version) {
+            clearResults();
+            setStatus(error.message || "Unable to compress image.", "error");
+        }
+
+    } finally {
+        if (temporaryURL) URL.revokeObjectURL(temporaryURL);
+
+        if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+        }
+
+        busy = false;
+        $("compress").disabled = false;
+    }
+}
+
+$("compress").addEventListener("click", compressImage);
+
+$("quality").addEventListener("input", () => {
+    $("qualityValue").textContent = $("quality").value + "%";
+    clearResults();
+});
+
+for (const id of ["file", "format", "width", "height"]) {
+    $(id).addEventListener("input", clearResults);
+    $(id).addEventListener("change", clearResults);
+}
+
+$("reset").addEventListener("click", () => {
+    $("file").value = "";
+    $("quality").value = "75";
+    $("qualityValue").textContent = "75%";
+    $("width").value = "1600";
+    $("height").value = "1600";
+    $("format").value = "image/jpeg";
+
+    clearResults();
+});
+
+window.addEventListener("pagehide", clearResults);
+</script>
+
+</body>
+</html>
