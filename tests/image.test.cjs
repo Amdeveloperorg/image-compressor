@@ -1,0 +1,32 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const html = fs.readFileSync(path.join(__dirname, '../image-compressor.html'), 'utf8');
+const core = html.split('// Core image helpers')[1].split('// Browser interface')[0];
+const context = vm.createContext({});
+vm.runInContext(core, context);
+const {calculateDimensions: dims, sizeReduction: reduction, formatBytes: bytes} = context;
+const isSize = (actual,w,h) => {assert.equal(actual.width,w);assert.equal(actual.height,h);};
+test('landscape resize', () => isSize(dims(4000,3000,1600,1600),1600,1200));
+test('portrait resize', () => isSize(dims(3000,4000,1600,1600),1200,1600));
+test('no upscaling', () => isSize(dims(640,480,1600,1600),640,480));
+test('asymmetric bounds', () => isSize(dims(2000,1000,2000,400),800,400));
+test('output area cap', () => isSize(dims(8000,8000,8192,8192),4000,4000));
+test('extreme aspect ratio', () => isSize(dims(1,10000,8192,8192),1,8192));
+test('invalid source dimensions', () => {
+    for (const n of [0,-1,NaN,1.2,Infinity]) assert.throws(() => dims(n,100,100,100));
+});
+test('invalid output dimensions', () => assert.throws(() => dims(100,100,8193,100)));
+test('zero max dimension', () => assert.throws(() => dims(100,100,0,100)));
+test('size reduction', () => assert.equal(reduction(1000,500),50));
+test('larger result', () => assert.equal(reduction(1000,1500),-50));
+test('equal size', () => assert.equal(reduction(1000,1000),0));
+test('invalid sizes', () => {
+    assert.throws(() => reduction(0,100));
+    assert.throws(() => reduction(100,-1));
+});
+test('byte display', () => assert.equal(bytes(512),'512 B'));
+test('KiB display', () => assert.equal(bytes(1536),'1.5 KiB'));
+test('MiB display', () => assert.equal(bytes(1048576),'1.00 MiB'));
